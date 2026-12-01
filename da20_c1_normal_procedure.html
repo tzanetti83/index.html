@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DA20-C1 Normal Procedure - Professione Volare</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons per icone pulite stile SF Symbols -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono per letture strumentali -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ios: {
+                            bgLight: '#F2F2F7',
+                            bgDark: '#000000',
+                            cardLight: '#FFFFFF',
+                            cardDark: '#1C1C1E',
+                            groupedDark: '#2C2C2E',
+                            blue: '#007AFF',
+                            navy: '#0A2540',
+                            sky: '#0284C7',
+                            red: '#FF3B30',
+                            orange: '#FF9500',
+                            green: '#34C759',
+                            purple: '#AF52DE',
+                            pink: '#FF2D55',
+                            teal: '#5AC8FA',
+                            gray: '#8E8E93',
+                            separatorLight: '#C6C6C8',
+                            separatorDark: '#38383A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animazioni e stili specifici iOS */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Animazione spunta circolare iOS */
+        .ios-checkbox {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ios-checkbox-inner {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+            transform: scale(0);
+            opacity: 0;
+        }
+        .ios-checkbox.checked .ios-checkbox-inner {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Transizioni viste mobile */
+        .view-transition {
+            transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease;
+        }
+
+        /* Nascondi scrollbar ma mantieni scorrimento */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Stile drag and drop */
+        .dragging {
+            opacity: 0.5;
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            z-index: 50;
+        }
+
+        /* Puntini guida checklist aeronautica */
+        .chk-leader {
+            border-bottom: 1.5px dotted rgba(142, 142, 147, 0.45);
+            flex: 1;
+            margin: 0 8px 4px 8px;
+            min-width: 12px;
+        }
+    </style>
+</head>
+<body class="bg-ios-bgLight dark:bg-ios-bgDark text-black dark:text-white font-sans antialiased transition-colors duration-300">
+
+    <!-- Contenitore Principale Mobile-First -->
+    <div id="app" class="max-w-md mx-auto min-h-screen relative flex flex-col bg-ios-bgLight dark:bg-ios-bgDark shadow-2xl overflow-hidden">
+
+        <!-- ========================================== -->
+        <!-- VISTA 1: HOME (DA20-C1 Normal Procedure)   -->
+        <!-- ========================================== -->
+        <div id="home-view" class="flex-1 flex flex-col p-4 pb-24 view-transition">
+            
+            <!-- Header Top Professione Volare -->
+            <header class="pt-1 pb-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[11px] font-extrabold tracking-widest uppercase text-ios-sky dark:text-ios-teal">Professione® Volare</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-bold">DA20-C1</span>
+                        </div>
+                        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Normal Procedure</h1>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="promptResetAll()" class="px-2.5 py-1.5 rounded-full bg-red-500/10 text-ios-red text-xs font-bold active:scale-95 transition-transform flex items-center" title="Resetta tutte le spunte del volo">
+                            <i class="ph-bold ph-arrow-counter-clockwise mr-1"></i> Reset Volo
+                        </button>
+                        <button id="theme-toggle" class="p-2 rounded-full bg-[#E3E3E8] dark:bg-[#1C1C1E] text-ios-blue active:scale-90 transition-transform" aria-label="Cambia tema">
+                            <i id="theme-icon" class="ph-fill ph-moon text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra di Ricerca -->
+                <div class="relative">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ios-gray text-lg"></i>
+                    <input type="text" id="global-search" placeholder="Cerca voce checklist (es. Magnetos, Flaps, 1700Rpm)..." 
+                           class="w-full bg-[#E3E3E8] dark:bg-[#1C1C1E] text-sm rounded-xl py-2 pl-9 pr-4 focus:outline-none focus:ring-2 focus:ring-ios-blue placeholder-ios-gray transition-all">
+                </div>
+            </header>
+
+            <!-- Risultati Ricerca Globale (nascosto di default) -->
+            <div id="search-results-container" class="hidden flex-1 flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-lg font-bold">Risultati ricerca</h2>
+                    <button id="clear-search" class="text-ios-blue text-sm font-medium">Annulla</button>
+                </div>
+                <div id="search-results-list" class="bg-ios-cardLight dark:bg-ios-cardDark rounded-2xl overflow-hidden divide-y divide-gray-200 dark:divide-ios-separatorDark">
+                    <!-- Popolato via JS -->
+                </div>
+            </div>
+
+            <!-- Contenuto Standard Home -->
+            <div id="home-content" class="flex-1 flex flex-col">
+                
+                <!-- Card Rapide: Avanzamento Volo + Speeds & Stall Speeds -->
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <!-- Card Avanzamento Totale Volo -->
+                    <div class="bg-gradient-to-br from-[#0A2540] to-[#0284C7] text-white p-3.5 rounded-2xl shadow-sm flex flex-col justify-between h-24">
+                        <div class="flex justify-between items-start">
+                            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white">
+                                <i class="ph-fill ph-airplane-tilt text-lg"></i>
+                            </div>
+                            <span id="total-progress-text" class="text-xl font-bold font-mono">0%</span>
+                        </div>
+                        <div>
+                            <div class="w-full bg-white/25 h-1.5 rounded-full overflow-hidden mb-1">
+                                <div id="total-progress-bar" class="bg-ios-green h-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <span class="text-white/90 font-semibold text-xs">Stato Volo (<span id="total-checked-count">0/0</span>)</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Speeds & Stall Speeds (Tabella PDF) -->
+                    <div onclick="openSpeedsModal()" class="bg-ios-cardLight dark:bg-ios-cardDark p-3.5 rounded-2xl shadow-sm active:scale-95 transition-transform cursor-pointer flex flex-col justify-between h-24 border border-sky-500/20">
+                        <div class="flex justify-between items-start">
+                            <div class="w-8 h-8 rounded-full bg-ios-sky flex items-center justify-center text-white">
+                                <i class="ph-bold ph-gauge text-lg"></i>
+                            </div>
+                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-sky-500/10 text-ios-sky">KIAS</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm leading-tight">Speeds & Stall</span>
+                            <i class="ph-bold ph-caret-right text-ios-gray text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intestazione Fasi di Volo -->
+                <div class="flex justify-between items-center mb-2 px-1">
+                    <h2 class="text-lg font-bold tracking-tight">Fasi di Volo (15)</h2>
+                    <span class="text-xs text-ios-gray font-medium">Tocca per aprire</span>
+                </div>
+
+                <!-- Elenco delle 15 Fasi di Volo + eventuali liste custom -->
+                <div id="custom-lists-container" class="bg-ios-cardLight dark:bg-ios-cardDark rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-200 dark:divide-ios-separatorDark">
+                    <!-- Liste generate dinamicamente -->
+                </div>
+
+                <!-- Footer Documento Approvazione -->
+                <div class="mt-5 text-center text-[10px] text-ios-gray font-mono">
+                    TRAINING ONLY • H.T. APPROVED 24/02/2016
+                </div>
+            </div>
+
+            <!-- Footer Azioni Rapide Home -->
+            <footer class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-ios-bgLight/90 dark:bg-ios-bgDark/90 backdrop-blur-md border-t border-gray-200 dark:border-ios-separatorDark px-4 py-3 flex justify-between items-center z-20">
+                <button onclick="openQuickAddModal()" class="flex items-center text-ios-blue font-semibold active:opacity-70 transition-opacity text-sm">
+                    <i class="ph-fill ph-plus-circle text-xl mr-1.5"></i>
+                    <span>Aggiungi voce</span>
+                </button>
+                <button onclick="openNewListModal()" class="text-ios-blue font-medium active:opacity-70 transition-opacity text-sm">
+                    Nuova sezione
+                </button>
+            </footer>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VISTA 2: DETTAGLIO CHECKLIST FASE DI VOLO  -->
+        <!-- ========================================== -->
+        <div id="list-view" class="fixed inset-0 max-w-md mx-auto bg-ios-bgLight dark:bg-ios-bgDark flex flex-col translate-x-full view-transition z-30">
+            
+            <!-- Top Navigation Bar iOS -->
+            <header class="px-4 pt-3 pb-2 bg-ios-bgLight/95 dark:bg-ios-bgDark/95 backdrop-blur-md sticky top-0 z-10 border-b border-gray-200/60 dark:border-ios-separatorDark/60">
+                <div class="flex items-center justify-between mb-2">
+                    <button onclick="closeList()" class="flex items-center text-ios-blue font-semibold text-base active:opacity-60">
+                        <i class="ph-bold ph-caret-left text-xl mr-1"></i>
+                        <span>Procedure</span>
+                    </button>
+
+                    <div class="flex items-center space-x-2">
+                        <!-- Pulsante Reset Checklist della singola fase -->
+                        <button onclick="resetCurrentChecklist()" class="px-3 py-1 rounded-full bg-orange-500/15 text-ios-orange font-bold text-xs active:scale-95 transition-transform flex items-center" title="Resetta spunte di questa fase">
+                            <i class="ph-bold ph-arrow-counter-clockwise mr-1"></i> Reset Checklist
+                        </button>
+                        <!-- Elimina lista (solo se custom creata dall'utente) -->
+                        <button id="delete-list-btn" onclick="promptDeleteCurrentList()" class="hidden p-1.5 rounded-full text-ios-red hover:bg-red-500/10 transition-colors" title="Elimina sezione">
+                            <i class="ph ph-trash text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Titolo Fase e Contatore -->
+                <div class="flex justify-between items-end mb-2">
+                    <div>
+                        <span id="list-phase-badge" class="text-[10px] font-mono uppercase tracking-wider text-ios-gray font-bold">FASE 1 DI 15</span>
+                        <h1 id="list-title" class="text-xl font-extrabold tracking-tight text-ios-sky leading-tight">BEFORE STARTING ENGINE</h1>
+                    </div>
+                    <span id="list-counter" class="text-lg font-bold font-mono text-ios-gray">0/13</span>
+                </div>
+
+                <!-- Barra di Avanzamento Fase -->
+                <div class="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded-full overflow-hidden">
+                    <div id="phase-progress-bar" class="bg-ios-sky h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </header>
+
+            <!-- Area Elenco Voci Checklist -->
+            <div id="tasks-scroll-area" class="flex-1 overflow-y-auto px-4 pt-3 pb-28 no-scrollbar">
+                <div id="tasks-container" class="space-y-2">
+                    <!-- Voci checklist renderizzate qui -->
+                </div>
+
+                <!-- Banner Verde Completamento Stile Manuale DA20-C1 -->
+                <div id="phase-completed-banner" class="hidden mt-4 p-4 rounded-2xl bg-ios-green text-white shadow-lg flex-col items-center text-center animate-fade-in">
+                    <div class="flex items-center justify-center mb-1">
+                        <i class="ph-fill ph-check-circle text-2xl mr-2"></i>
+                        <span id="completed-banner-text" class="font-extrabold font-mono text-sm tracking-wide uppercase">CHK-LST COMPLETED</span>
+                    </div>
+                    <p class="text-xs text-white/90 mb-3">Tutte le verifiche di questa fase sono state completate.</p>
+                    <button id="next-phase-btn" onclick="goToNextPhase()" class="w-full py-2.5 px-4 bg-white text-emerald-700 font-bold rounded-xl shadow-xs active:scale-95 transition-transform flex items-center justify-center text-sm">
+                        <span>Prossima Fase</span>
+                        <i class="ph-bold ph-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+                <!-- Riga aggiunta rapida inline stile iOS -->
+                <div id="inline-add-container" onclick="focusInlineInput()" class="mt-3 flex items-center py-2.5 px-3 rounded-xl text-ios-gray cursor-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                    <div class="w-6 h-6 rounded-full border-2 border-gray-300 dark:border-gray-600 mr-3 flex items-center justify-center">
+                        <i class="ph-bold ph-plus text-xs"></i>
+                    </div>
+                    <input type="text" id="inline-new-task" placeholder="Aggiungi voce personalizzata (es. ITEM - CHECK)..." 
+                           class="bg-transparent flex-1 text-black dark:text-white focus:outline-none text-sm placeholder-ios-gray">
+                </div>
+            </div>
+
+            <!-- Footer Lista con Navigazione Rapida Fasi -->
+            <footer class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-ios-bgLight/95 dark:bg-ios-bgDark/95 backdrop-blur-md border-t border-gray-200 dark:border-ios-separatorDark px-4 py-2.5 flex justify-between items-center">
+                <button id="prev-phase-footer-btn" onclick="goToPrevPhase()" class="px-3 py-1.5 rounded-xl bg-gray-200/80 dark:bg-gray-800 text-xs font-bold flex items-center active:scale-95 transition-transform disabled:opacity-30">
+                    <i class="ph-bold ph-caret-left mr-1"></i> Prec.
+                </button>
+                
+                <button id="footer-add-btn" onclick="openTaskModal()" class="flex items-center font-semibold active:opacity-70 transition-opacity text-ios-blue text-sm">
+                    <i class="ph-fill ph-plus-circle text-xl mr-1"></i>
+                    <span>Nuova voce</span>
+                </button>
+
+                <button id="next-phase-footer-btn" onclick="goToNextPhase()" class="px-3 py-1.5 rounded-xl bg-ios-sky text-white text-xs font-bold flex items-center active:scale-95 transition-transform disabled:opacity-30">
+                    Succ. <i class="ph-bold ph-caret-right ml-1"></i>
+                </button>
+            </footer>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODALE SPEEDS & STALL SPEEDS (DA20-C1 PDF) -->
+        <!-- ========================================== -->
+        <div id="speeds-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs">
+            <div class="bg-ios-bgLight dark:bg-ios-cardDark w-full max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+                <!-- Header Modale -->
+                <div class="px-5 py-4 bg-ios-cardLight dark:bg-ios-groupedDark border-b border-gray-200 dark:border-ios-separatorDark flex justify-between items-center">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-ios-sky font-bold">DA20-C1 Reference</span>
+                        <h3 class="font-extrabold text-lg">Speeds & Stall Speeds</h3>
+                    </div>
+                    <button onclick="closeSpeedsModal()" class="px-3 py-1.5 rounded-full bg-ios-blue text-white text-xs font-bold active:scale-95">Chiudi</button>
+                </div>
+
+                <!-- Contenuto Scrollabile Tabelle -->
+                <div class="p-4 overflow-y-auto space-y-5 no-scrollbar">
+                    
+                    <!-- Tabella 1: Operating Speeds (KIAS) -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-ios-gray mb-2 px-1">Airspeeds (KIAS)</h4>
+                        <div class="bg-ios-cardLight dark:bg-ios-groupedDark rounded-2xl overflow-hidden shadow-xs divide-y divide-gray-200 dark:divide-ios-separatorDark font-mono text-sm">
+                            <div class="flex justify-between px-4 py-2.5 bg-sky-500/10 font-bold text-xs text-ios-sky">
+                                <span>SPEED</span>
+                                <span>KIAS</span>
+                            </div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VR</span><span class="text-ios-blue font-bold">50</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VY (CRS / T.O.)</span><span class="text-ios-blue font-bold">75 / 68</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VX (CRS / T.O.)</span><span class="text-ios-blue font-bold">60 / 57</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VA</span><span class="text-ios-blue font-bold">106</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VNO</span><span class="text-ios-orange font-bold">118</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VFE (T/O)</span><span class="text-ios-blue font-bold">100</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VFE (LDG)</span><span class="text-ios-blue font-bold">78</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VREF</span><span class="text-ios-green font-bold">60</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VEMAX</span><span class="text-ios-blue font-bold">73</span></div>
+                            <div class="flex justify-between px-4 py-2.5"><span class="font-bold">VNE</span><span class="text-ios-red font-bold">164</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabella 2: Stall Speeds (Bank Angle) -->
+                    <div>
+                        <div class="flex justify-between items-baseline mb-2 px-1">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-ios-gray">Stall Speeds (KIAS)</h4>
+                            <span class="text-[10px] text-ios-gray italic">at most adverse configuration</span>
+                        </div>
+                        <div class="bg-ios-cardLight dark:bg-ios-groupedDark rounded-2xl overflow-hidden shadow-xs font-mono text-sm">
+                            <table class="w-full text-center border-collapse">
+                                <thead>
+                                    <tr class="bg-sky-500/10 text-ios-sky text-xs font-bold border-b border-gray-200 dark:border-ios-separatorDark">
+                                        <th class="py-2.5 px-3 text-left">FLAPS</th>
+                                        <th class="py-2.5 px-2">0°</th>
+                                        <th class="py-2.5 px-2">30°</th>
+                                        <th class="py-2.5 px-2">45°</th>
+                                        <th class="py-2.5 px-2">60°</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200 dark:divide-ios-separatorDark">
+                                    <tr>
+                                        <td class="py-2.5 px-3 text-left font-bold">CRS</td>
+                                        <td class="py-2.5 px-2">42</td>
+                                        <td class="py-2.5 px-2">47</td>
+                                        <td class="py-2.5 px-2">55</td>
+                                        <td class="py-2.5 px-2 text-ios-red font-bold">68</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 text-left font-bold">T/O</td>
+                                        <td class="py-2.5 px-2">40</td>
+                                        <td class="py-2.5 px-2">44</td>
+                                        <td class="py-2.5 px-2">52</td>
+                                        <td class="py-2.5 px-2 text-ios-red font-bold">65</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 text-left font-bold">LDG</td>
+                                        <td class="py-2.5 px-2">34</td>
+                                        <td class="py-2.5 px-2">39</td>
+                                        <td class="py-2.5 px-2">46</td>
+                                        <td class="py-2.5 px-2 text-ios-red font-bold">58</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODALE 1: DETTAGLI / MODIFICA VOCE         -->
+        <!-- ========================================== -->
+        <div id="task-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs transition-opacity">
+            <div class="bg-ios-bgLight dark:bg-ios-cardDark w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl transform transition-transform translate-y-full" id="task-modal-sheet">
+                
+                <div class="flex justify-between items-center mb-5">
+                    <button onclick="closeTaskModal()" class="text-ios-blue text-base">Annulla</button>
+                    <h3 id="task-modal-title" class="font-bold text-base">Nuova voce</h3>
+                    <button onclick="saveTaskFromModal()" class="text-ios-blue font-bold text-base">Fine</button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Controllo, Azione e Note -->
+                    <div class="bg-ios-cardLight dark:bg-ios-groupedDark rounded-2xl overflow-hidden divide-y divide-gray-200 dark:divide-ios-separatorDark">
+                        <input type="text" id="modal-task-control" placeholder="Controllo (es. FUEL PUMP)" 
+                               class="w-full p-3.5 bg-transparent focus:outline-none text-base font-bold uppercase">
+                        <input type="text" id="modal-task-action" placeholder="Valore / Azione (es. ON, FULL RICH, 1700Rpm)" 
+                               class="w-full p-3.5 bg-transparent focus:outline-none text-sm font-mono text-ios-sky font-bold uppercase">
+                        <textarea id="modal-task-notes" rows="2" placeholder="Note aggiuntive (opzionale)" 
+                                  class="w-full p-3.5 bg-transparent focus:outline-none text-sm text-gray-600 dark:text-gray-300 resize-none"></textarea>
+                    </div>
+
+                    <!-- Evidenziazione Critica & Sezione -->
+                    <div class="bg-ios-cardLight dark:bg-ios-groupedDark rounded-2xl overflow-hidden divide-y divide-gray-200 dark:divide-ios-separatorDark">
+                        
+                        <!-- Evidenziazione Critica (Rosso) -->
+                        <div class="flex items-center justify-between p-3.5">
+                            <div class="flex items-center">
+                                <div class="w-7 h-7 rounded-lg bg-ios-red flex items-center justify-center text-white mr-3">
+                                    <i class="ph-bold ph-warning text-base"></i>
+                                </div>
+                                <span class="text-sm font-medium">Azione Critica (Rosso)</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="modal-task-critical" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-ios-red"></div>
+                            </label>
+                        </div>
+
+                        <!-- Selezione Sezione -->
+                        <div class="flex items-center justify-between p-3.5">
+                            <div class="flex items-center">
+                                <div class="w-7 h-7 rounded-lg bg-ios-sky flex items-center justify-center text-white mr-3">
+                                    <i class="ph-bold ph-list-bullets text-base"></i>
+                                </div>
+                                <span class="text-sm font-medium">Fase di Volo</span>
+                            </div>
+                            <select id="modal-task-list" class="bg-transparent text-ios-gray text-sm focus:outline-none text-right max-w-[180px] truncate">
+                                <!-- Popolato dinamicamente -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pulsante Elimina (solo in modifica) -->
+                    <button id="modal-delete-task-btn" onclick="deleteTaskFromModal()" class="hidden w-full py-3.5 bg-ios-cardLight dark:bg-ios-groupedDark text-ios-red font-semibold rounded-2xl active:opacity-70">
+                        Elimina voce
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODALE 2: NUOVA SEZIONE PERSONALIZZATA     -->
+        <!-- ========================================== -->
+        <div id="new-list-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs">
+            <div class="bg-ios-bgLight dark:bg-ios-cardDark w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+                <div class="flex justify-between items-center mb-5">
+                    <button onclick="closeNewListModal()" class="text-ios-blue text-base">Annulla</button>
+                    <h3 class="font-bold text-base">Nuova sezione</h3>
+                    <button onclick="createNewList()" class="text-ios-blue font-bold text-base">Fine</button>
+                </div>
+
+                <!-- Anteprima Icona Lista -->
+                <div class="flex flex-col items-center mb-6">
+                    <div id="new-list-preview-badge" class="w-20 h-20 rounded-full bg-ios-sky flex items-center justify-center text-white shadow-lg mb-4 transition-colors">
+                        <i id="new-list-preview-icon" class="ph-bold ph-airplane text-4xl"></i>
+                    </div>
+                    <input type="text" id="new-list-name" placeholder="Nome sezione (es. EMERGENCY)" 
+                           class="w-full text-center bg-[#E3E3E8] dark:bg-ios-groupedDark rounded-xl py-3 px-4 font-bold text-lg uppercase focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                </div>
+
+                <!-- Selettore Colore -->
+                <div class="bg-ios-cardLight dark:bg-ios-groupedDark p-4 rounded-2xl mb-4">
+                    <div class="flex justify-between items-center" id="color-picker">
+                        <!-- Colori iOS -->
+                    </div>
+                </div>
+
+                <!-- Selettore Icona -->
+                <div class="bg-ios-cardLight dark:bg-ios-groupedDark p-4 rounded-2xl">
+                    <div class="grid grid-cols-6 gap-3" id="icon-picker">
+                        <!-- Icone -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODALE 3: CONFERMA AZIONE (No alert)       -->
+        <!-- ========================================== -->
+        <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-6">
+            <div class="bg-ios-cardLight dark:bg-ios-groupedDark w-full max-w-xs rounded-2xl overflow-hidden shadow-2xl text-center">
+                <div class="p-5">
+                    <h4 id="confirm-title" class="font-bold text-lg mb-1">Conferma</h4>
+                    <p id="confirm-desc" class="text-sm text-ios-gray">Sei sicuro?</p>
+                </div>
+                <div class="flex border-t border-gray-200 dark:border-ios-separatorDark">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-3 text-ios-blue font-medium border-r border-gray-200 dark:border-ios-separatorDark active:bg-black/5">Annulla</button>
+                    <button id="confirm-action-btn" class="flex-1 py-3 text-ios-red font-bold active:bg-black/5">Conferma</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifica Rapida -->
+        <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 bg-slate-900/90 dark:bg-white/95 text-white dark:text-black px-4 py-2 rounded-full text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+            Salvato
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LOGICA JAVASCRIPT APPLICAZIONE             -->
+    <!-- ========================================== -->
+    <script>
+        // --- COSTANTI E CONFIGURAZIONE ---
+        const STORAGE_KEY = 'da20_c1_normal_procedure_v1';
+        
+        const IOS_COLORS = [
+            { name: 'sky', hex: '#0284C7', class: 'bg-[#0284C7]', text: 'text-[#0284C7]', border: 'border-[#0284C7]', bgSoft: 'bg-[#0284C7]/15' },
+            { name: 'blue', hex: '#007AFF', class: 'bg-[#007AFF]', text: 'text-[#007AFF]', border: 'border-[#007AFF]', bgSoft: 'bg-[#007AFF]/15' },
+            { name: 'navy', hex: '#1E3A8A', class: 'bg-[#1E3A8A]', text: 'text-[#1E3A8A] dark:text-[#60A5FA]', border: 'border-[#1E3A8A]', bgSoft: 'bg-[#1E3A8A]/15' },
+            { name: 'orange', hex: '#FF9500', class: 'bg-[#FF9500]', text: 'text-[#FF9500]', border: 'border-[#FF9500]', bgSoft: 'bg-[#FF9500]/15' },
+            { name: 'green', hex: '#34C759', class: 'bg-[#34C759]', text: 'text-[#34C759]', border: 'border-[#34C759]', bgSoft: 'bg-[#34C759]/15' },
+            { name: 'red', hex: '#FF3B30', class: 'bg-[#FF3B30]', text: 'text-[#FF3B30]', border: 'border-[#FF3B30]', bgSoft: 'bg-[#FF3B30]/15' }
+        ];
+
+        const IOS_ICONS = [
+            'ph-airplane', 'ph-airplane-takeoff', 'ph-airplane-landing', 'ph-engine',
+            'ph-gauge', 'ph-compass', 'ph-path', 'ph-radio',
+            'ph-lightning', 'ph-gas-pump', 'ph-shield-check', 'ph-power'
+        ];
+
+        // --- DATI PRE-POPOLATI DA20-C1 NORMAL PROCEDURE GUIDE ---
+        const DEFAULT_DA20_DATA = {
+            lists: [
+                { id: 'sec_1', name: 'BEFORE STARTING ENGINE', color: 'navy', icon: 'ph-clipboard-text', isDefault: true },
+                { id: 'sec_2', name: 'STARTING ENGINE', color: 'sky', icon: 'ph-engine', isDefault: true },
+                { id: 'sec_3', name: 'AFTER START', color: 'blue', icon: 'ph-lightning', isDefault: true },
+                { id: 'sec_4', name: 'TAXIING', color: 'sky', icon: 'ph-path', isDefault: true },
+                { id: 'sec_5', name: 'RUN UP', color: 'orange', icon: 'ph-gauge', isDefault: true },
+                { id: 'sec_6', name: 'BEFORE TAKE-OFF', color: 'blue', icon: 'ph-shield-check', isDefault: true },
+                { id: 'sec_7', name: 'LINE UP', color: 'sky', icon: 'ph-compass', isDefault: true },
+                { id: 'sec_8', name: 'ENTERING RWY', color: 'orange', icon: 'ph-warning-circle', isDefault: true },
+                { id: 'sec_9', name: 'AFTER TAKE-OFF / CLIMB', color: 'blue', icon: 'ph-airplane-takeoff', isDefault: true },
+                { id: 'sec_10', name: 'CRUISE', color: 'sky', icon: 'ph-airplane', isDefault: true },
+                { id: 'sec_11', name: 'DESCENT', color: 'blue', icon: 'ph-trend-down', isDefault: true },
+                { id: 'sec_12', name: 'APPROACH', color: 'sky', icon: 'ph-radio', isDefault: true },
+                { id: 'sec_13', name: 'FINAL', color: 'orange', icon: 'ph-airplane-landing', isDefault: true },
+                { id: 'sec_14', name: 'AFTER LANDING', color: 'blue', icon: 'ph-check-square', isDefault: true },
+                { id: 'sec_15', name: 'SHUT DOWN', color: 'navy', icon: 'ph-power', isDefault: true }
+            ],
+            tasks: [
+                // 1. BEFORE STARTING ENGINE (13 voci)
+                { id: 's1_1', listId: 'sec_1', num: '1.', control: 'PRE-FLT INSPECTION', action: 'PERFORMED', critical: false, completed: false, order: 1 },
+                { id: 's1_2', listId: 'sec_1', num: '2.', control: 'PEDALS', action: 'ADJ, LOCKED', critical: false, completed: false, order: 2 },
+                { id: 's1_3', listId: 'sec_1', num: '3.', control: 'PAX BRIEFING', action: 'PERFORMED', critical: false, completed: false, order: 3 },
+                { id: 's1_4', listId: 'sec_1', num: '4.', control: 'SAFE BELTS', action: 'FASTENED', critical: false, completed: false, order: 4 },
+                { id: 's1_5', listId: 'sec_1', num: '5.', control: 'PARK BRAKE', action: 'FEET ON BRAKES', critical: false, completed: false, order: 5 },
+                { id: 's1_6', listId: 'sec_1', num: '6.', control: 'FLT. CONTROLS', action: 'FREE', critical: false, completed: false, order: 6 },
+                { id: 's1_7', listId: 'sec_1', num: '7.', control: 'FUEL VALVE', action: 'OPEN', critical: false, completed: false, order: 7 },
+                { id: 's1_8', listId: 'sec_1', num: '8.', control: 'MIXTURE', action: 'FULL RICH', critical: false, completed: false, order: 8 },
+                { id: 's1_9', listId: 'sec_1', num: '9.', control: 'THROTTLE', action: 'IDLE', critical: false, completed: false, order: 9 },
+                { id: 's1_10', listId: 'sec_1', num: '10/11.', control: 'AVIONICS PWR', action: 'OFF', critical: true, completed: false, order: 10 },
+                { id: 's1_11', listId: 'sec_1', num: '12.', control: 'GEN/BAT MASTER', action: 'ON', critical: false, completed: false, order: 11 },
+                { id: 's1_12', listId: 'sec_1', num: '13.', control: 'STROBE LTS', action: 'ON', critical: false, completed: false, order: 12 },
+                { id: 's1_13', listId: 'sec_1', num: '14.', control: 'CANOPY', action: 'LCKD, LT OFF', critical: true, completed: false, order: 13 },
+
+                // 2. STARTING ENGINE (13 voci)
+                { id: 's2_1', listId: 'sec_2', num: '1.', control: 'THROTTLE', action: 'IDLE', critical: false, completed: false, order: 1 },
+                { id: 's2_2', listId: 'sec_2', num: '2.', control: 'MIXTURE', action: 'FULL RICH', critical: false, completed: false, order: 2 },
+                { id: 's2_3', listId: 'sec_2', num: '3.', control: 'BRAKES', action: 'APPLY', critical: true, completed: false, order: 3 },
+                { id: 's2_4', listId: 'sec_2', num: '4.', control: 'PROP AREA', action: 'CLEAR', critical: true, completed: false, order: 4 },
+                { id: 's2_5', listId: 'sec_2', num: '5.', control: 'FUEL PUMP', action: 'ON', critical: false, completed: false, order: 5 },
+                { id: 's2_6', listId: 'sec_2', num: '6.', control: 'FUEL PRIME', action: 'ON', critical: false, completed: false, order: 6 },
+                { id: 's2_7', listId: 'sec_2', num: '7.', control: 'THROTTLE', action: 'FULL then IDLE', critical: false, completed: false, order: 7 },
+                { id: 's2_8', listId: 'sec_2', num: '8.', control: 'MAGNETOS', action: 'START', critical: false, completed: false, order: 8 },
+                { id: 's2_9', listId: 'sec_2', num: '9.', control: 'THROTTLE', action: '1000Rpm', critical: false, completed: false, order: 9 },
+                { id: 's2_10', listId: 'sec_2', num: '10.', control: 'FUEL PRIME', action: 'OFF', critical: true, completed: false, order: 10 },
+                { id: 's2_11', listId: 'sec_2', num: '11.', control: 'OIL PRESSURE', action: 'GREEN ARC (30s)', critical: true, completed: false, order: 11 },
+                { id: 's2_12', listId: 'sec_2', num: '12.', control: 'ENGINE INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 12 },
+                { id: 's2_13', listId: 'sec_2', num: '13.', control: 'STARTER WRNG LT', action: 'OFF', critical: true, completed: false, order: 13 },
+
+                // 3. AFTER START (6 voci)
+                { id: 's3_1', listId: 'sec_3', num: '1.', control: 'WARNING LIGHTS', action: 'TEST/OFF', critical: false, completed: false, order: 1 },
+                { id: 's3_2', listId: 'sec_3', num: '2.', control: 'VOLTMETER', action: 'CHECK', critical: false, completed: false, order: 2 },
+                { id: 's3_3', listId: 'sec_3', num: '3.', control: 'FLT INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 3 },
+                { id: 's3_4', listId: 'sec_3', num: '4.', control: 'AVIONICS', action: 'ON/SET/IDT', critical: false, completed: false, order: 4 },
+                { id: 's3_5', listId: 'sec_3', num: '5.', control: 'POSITION LIGHTS', action: 'ON', critical: false, completed: false, order: 5 },
+                { id: 's3_6', listId: 'sec_3', num: '6.', control: 'TAXI LTS (when cleared)', action: 'ON', critical: false, completed: false, order: 6 },
+
+                // 4. TAXIING (2 voci)
+                { id: 's4_1', listId: 'sec_4', num: '1.', control: 'BRAKES', action: 'TEST', critical: true, completed: false, order: 1 },
+                { id: 's4_2', listId: 'sec_4', num: '2.', control: 'GYROS/COMPASS', action: 'CHECK', critical: false, completed: false, order: 2 },
+
+                // 5. RUN UP (10 voci)
+                { id: 's5_1', listId: 'sec_5', num: '1.', control: 'BRAKES', action: 'APPLY', critical: true, completed: false, order: 1 },
+                { id: 's5_2', listId: 'sec_5', num: '2.', control: 'FUEL PUMP', action: 'ON', critical: false, completed: false, order: 2 },
+                { id: 's5_3', listId: 'sec_5', num: '3.', control: 'FUEL PRESSURE', action: 'CHECK', critical: false, completed: false, order: 3 },
+                { id: 's5_4', listId: 'sec_5', num: '4.', control: 'ENGINE INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 4 },
+                { id: 's5_5', listId: 'sec_5', num: '5.', control: 'THROTTLE', action: '1700Rpm', critical: false, completed: false, order: 5 },
+                { id: 's5_6', listId: 'sec_5', num: '6.', control: 'MAGNETOS', action: 'CHECK', critical: false, completed: false, order: 6 },
+                { id: 's5_7', listId: 'sec_5', num: '7.', control: 'MIXTURE', action: 'EGT/CUT OFF', critical: false, completed: false, order: 7 },
+                { id: 's5_8', listId: 'sec_5', num: '8.', control: 'GENERATOR', action: 'CHECK', critical: false, completed: false, order: 8 },
+                { id: 's5_9', listId: 'sec_5', num: '9.', control: 'SUCTION GAUGE', action: 'GREEN ARC', critical: false, completed: false, order: 9 },
+                { id: 's5_10', listId: 'sec_5', num: '10.', control: 'THROTTLE', action: '1000Rpm', critical: false, completed: false, order: 10 },
+
+                // 6. BEFORE TAKE-OFF (12 voci come elencate)
+                { id: 's6_1', listId: 'sec_6', num: '1.', control: 'SAFE BELTS', action: 'FASTENED', critical: false, completed: false, order: 1 },
+                { id: 's6_2', listId: 'sec_6', num: '2.', control: 'CANOPY', action: 'LOCKED/LTS OFF', critical: true, completed: false, order: 2 },
+                { id: 's6_3', listId: 'sec_6', num: '3.', control: 'FLT CONTROLS', action: 'FREE/CHECK', critical: false, completed: false, order: 3 },
+                { id: 's6_4', listId: 'sec_6', num: '4.', control: 'FLAPS', action: 'T/O', critical: true, completed: false, order: 4 },
+                { id: 's6_5', listId: 'sec_6', num: '5.', control: 'TRIM', action: 'NEUTRAL', critical: false, completed: false, order: 5 },
+                { id: 's6_6', listId: 'sec_6', num: '6.', control: 'GEN/BAT MASTER', action: 'ON', critical: false, completed: false, order: 6 },
+                { id: 's6_7', listId: 'sec_6', num: '7.', control: 'MAGNETOS', action: 'BOTH', critical: true, completed: false, order: 7 },
+                { id: 's6_8', listId: 'sec_6', num: '8.', control: 'FLIGHT INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 8 },
+                { id: 's6_9', listId: 'sec_6', num: '9.', control: 'AVIONICS', action: 'CHK/SET', critical: false, completed: false, order: 9 },
+                { id: 's6_10', listId: 'sec_6', num: '10.', control: 'MIXTURE', action: 'FULL RICH', critical: false, completed: false, order: 10 },
+                { id: 's6_11', listId: 'sec_6', num: '11.', control: 'FUEL PUMP', action: 'CHK ON', critical: true, completed: false, order: 11 },
+                { id: 's6_12', listId: 'sec_6', num: '12.', control: 'TAKE OFF BRIEFING', action: 'PERFORM', critical: false, completed: false, order: 12 },
+
+                // 7. LINE UP (6 voci)
+                { id: 's7_1', listId: 'sec_7', num: '1.', control: 'BRAKES', action: 'APPLY', critical: false, completed: false, order: 1 },
+                { id: 's7_2', listId: 'sec_7', num: '2.', control: 'THROTTLE', action: '1500Rpm', critical: false, completed: false, order: 2 },
+                { id: 's7_3', listId: 'sec_7', num: '3.', control: 'DIRECTIONAL', action: 'QFU', critical: true, completed: false, order: 3 },
+                { id: 's7_4', listId: 'sec_7', num: '4.', control: 'COMPASS', action: 'QFU±5°', critical: false, completed: false, order: 4 },
+                { id: 's7_5', listId: 'sec_7', num: '5.', control: 'ENGINE INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 5 },
+                { id: 's7_6', listId: 'sec_7', num: '6.', control: 'WARNING LTS', action: 'CHECK OFF', critical: true, completed: false, order: 6 },
+
+                // 8. ENTERING RWY (4 voci)
+                { id: 's8_1', listId: 'sec_8', num: '1.', control: 'TAXI LTS', action: 'ON', critical: false, completed: false, order: 1 },
+                { id: 's8_2', listId: 'sec_8', num: '2.', control: 'LDG LTS (when cleared)', action: 'ON', critical: false, completed: false, order: 2 },
+                { id: 's8_3', listId: 'sec_8', num: '3.', control: 'TRANSPONDER', action: 'ON/ALT', critical: true, completed: false, order: 3 },
+                { id: 's8_4', listId: 'sec_8', num: '4.', control: 'RWY/FINAL', action: 'CHECK CLEAR', critical: true, completed: false, order: 4 },
+
+                // 9. AFTER TAKE-OFF / CLIMB (8 voci)
+                { id: 's9_1', listId: 'sec_9', num: '1.', control: 'THROTTLE', action: 'FULL PWR', critical: false, completed: false, order: 1 },
+                { id: 's9_2', listId: 'sec_9', num: '2.', control: 'MIXTURE', action: 'FULL RICH', critical: false, completed: false, order: 2 },
+                { id: 's9_3', listId: 'sec_9', num: '3.', control: 'FLAPS', action: 'CRUISE', critical: true, completed: false, order: 3 },
+                { id: 's9_4', listId: 'sec_9', num: '4.', control: 'AIRSPEED', action: '80kts', critical: false, completed: false, order: 4 },
+                { id: 's9_5', listId: 'sec_9', num: '5.', control: 'LIGHTS', action: 'OFF', critical: false, completed: false, order: 5 },
+                { id: 's9_6', listId: 'sec_9', num: '6.', control: 'ENGINE INSTRUMENTS', action: 'GREEN ARC', critical: false, completed: false, order: 6 },
+                { id: 's9_7', listId: 'sec_9', num: '7.', control: 'FUEL PUMP (At 1000ft)', action: 'OFF', critical: false, completed: false, order: 7 },
+                { id: 's9_8', listId: 'sec_9', num: '8.', control: 'TRIM', action: 'AS REQUIRED', critical: false, completed: false, order: 8 },
+
+                // 10. CRUISE (6 voci)
+                { id: 's10_1', listId: 'sec_10', num: '1.', control: 'FUEL PUMP (above 1000ft)', action: 'CHECK OFF', critical: false, completed: false, order: 1 },
+                { id: 's10_2', listId: 'sec_10', num: '2.', control: 'THROTTLE', action: '2400Rpm', critical: false, completed: false, order: 2 },
+                { id: 's10_3', listId: 'sec_10', num: '3.', control: 'MIXTURE', action: 'AS REQUIRED', critical: false, completed: false, order: 3 },
+                { id: 's10_4', listId: 'sec_10', num: '4.', control: 'FLAPS', action: 'CRUISE', critical: false, completed: false, order: 4 },
+                { id: 's10_5', listId: 'sec_10', num: '5.', control: 'ENGINE INSTRUMENTS', action: 'GREEN ARC', critical: false, completed: false, order: 5 },
+                { id: 's10_6', listId: 'sec_10', num: '6.', control: 'TRIM', action: 'AS REQUIRED', critical: false, completed: false, order: 6 },
+
+                // 11. DESCENT (6 voci)
+                { id: 's11_1', listId: 'sec_11', num: '1.', control: 'ALTIMETERS', action: 'QNH', critical: true, completed: false, order: 1 },
+                { id: 's11_2', listId: 'sec_11', num: '2.', control: 'FUEL PUMP', action: 'ON', critical: true, completed: false, order: 2 },
+                { id: 's11_3', listId: 'sec_11', num: '3.', control: 'THROTTLE', action: '1800Rpm', critical: false, completed: false, order: 3 },
+                { id: 's11_4', listId: 'sec_11', num: '4.', control: 'AIRSPEED', action: '110kts', critical: false, completed: false, order: 4 },
+                { id: 's11_5', listId: 'sec_11', num: '5.', control: 'TRIM', action: 'AS REQUIRED', critical: false, completed: false, order: 5 },
+                { id: 's11_6', listId: 'sec_11', num: '6.', control: 'ENGINE INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 6 },
+
+                // 12. APPROACH (6 voci)
+                { id: 's12_1', listId: 'sec_12', num: '1.', control: 'APP INSTRUCTIONS', action: 'COPIED', critical: false, completed: false, order: 1 },
+                { id: 's12_2', listId: 'sec_12', num: '2.', control: 'ENGINE INSTRUMENTS', action: 'CHECK', critical: false, completed: false, order: 2 },
+                { id: 's12_3', listId: 'sec_12', num: '3.', control: 'THROTTLE', action: 'AS REQUIRED', critical: false, completed: false, order: 3 },
+                { id: 's12_4', listId: 'sec_12', num: '4.', control: 'FLAPS (white arc)', action: 'T/O POS', critical: true, completed: false, order: 4 },
+                { id: 's12_5', listId: 'sec_12', num: '5.', control: 'AIRSPEED', action: '70kts', critical: false, completed: false, order: 5 },
+                { id: 's12_6', listId: 'sec_12', num: '6.', control: 'TAXI LTS', action: 'ON', critical: false, completed: false, order: 6 },
+
+                // 13. FINAL (6 voci)
+                { id: 's13_1', listId: 'sec_13', num: '1.', control: 'MIXTURE', action: 'FULL RICH', critical: true, completed: false, order: 1 },
+                { id: 's13_2', listId: 'sec_13', num: '2.', control: 'FUEL PUMP', action: 'ON', critical: true, completed: false, order: 2 },
+                { id: 's13_3', listId: 'sec_13', num: '3.', control: 'FLAPS', action: 'LDG POS', critical: true, completed: false, order: 3 },
+                { id: 's13_4', listId: 'sec_13', num: '4.', control: 'AIRSPEED', action: '60kts', critical: false, completed: false, order: 4 },
+                { id: 's13_5', listId: 'sec_13', num: '5.', control: 'LDG LTS (when cleared)', action: 'ON', critical: false, completed: false, order: 5 },
+                { id: 's13_6', listId: 'sec_13', num: '6.', control: 'PARKING BRAKE', action: 'RELEASED', critical: true, completed: false, order: 6 },
+
+                // 14. AFTER LANDING (4 voci)
+                { id: 's14_1', listId: 'sec_14', num: '1.', control: 'THROTTLE', action: '1000RPM', critical: false, completed: false, order: 1 },
+                { id: 's14_2', listId: 'sec_14', num: '2.', control: 'FLAPS', action: 'CRUISE POS', critical: false, completed: false, order: 2 },
+                { id: 's14_3', listId: 'sec_14', num: '3.', control: 'TRANSPONDER', action: 'STBY', critical: false, completed: false, order: 3 },
+                { id: 's14_4', listId: 'sec_14', num: '4.', control: 'LDG LTS', action: 'OFF', critical: false, completed: false, order: 4 },
+
+                // 15. SHUT DOWN (10 voci)
+                { id: 's15_1', listId: 'sec_15', num: '1.', control: 'BRAKES', action: 'APPLY', critical: false, completed: false, order: 1 },
+                { id: 's15_2', listId: 'sec_15', num: '2.', control: 'ELECTRICAL SWS', action: 'OFF', critical: false, completed: false, order: 2 },
+                { id: 's15_3', listId: 'sec_15', num: '3.', control: 'AVIONICS PWR', action: 'OFF', critical: true, completed: false, order: 3 },
+                { id: 's15_4', listId: 'sec_15', num: '4.', control: 'FUEL PUMP', action: 'OFF', critical: false, completed: false, order: 4 },
+                { id: 's15_5', listId: 'sec_15', num: '5.', control: 'THROTTLE', action: '1000Rpm', critical: false, completed: false, order: 5 },
+                { id: 's15_6', listId: 'sec_15', num: '6.', control: 'MAGNETOS', action: 'CHECK GROUND', critical: false, completed: false, order: 6 },
+                { id: 's15_7', listId: 'sec_15', num: '7.', control: 'MIXTURE', action: 'CUT OFF', critical: true, completed: false, order: 7 },
+                { id: 's15_8', listId: 'sec_15', num: '8.', control: 'STROBE LTS', action: 'OFF', critical: false, completed: false, order: 8 },
+                { id: 's15_9', listId: 'sec_15', num: '9.', control: 'IGNITION SWITCH', action: 'OFF', critical: true, completed: false, order: 9 },
+                { id: 's15_10', listId: 'sec_15', num: '10.', control: 'GEN/BAT MASTER', action: 'OFF', critical: true, completed: false, order: 10 }
+            ]
+        };
+
+        // --- STATO DELL'APPLICAZIONE ---
+        let appState = {
+            darkMode: false,
+            lists: JSON.parse(JSON.stringify(DEFAULT_DA20_DATA.lists)),
+            tasks: JSON.parse(JSON.stringify(DEFAULT_DA20_DATA.tasks))
+        };
+
+        let currentViewListId = null;
+        let editingTaskId = null;
+        let selectedNewColor = 'sky';
+        let selectedNewIcon = 'ph-airplane';
+        let draggedTaskId = null;
+
+        // --- INIZIALIZZAZIONE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            renderHome();
+            setupEventListeners();
+            initNewListPickers();
+        });
+
+        // --- PERSISTENZA LOCALSTORAGE ---
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.lists) && Array.isArray(parsed.tasks)) {
+                        appState = { ...appState, ...parsed };
+                    }
+                } else {
+                    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        appState.darkMode = true;
+                    }
+                    saveState();
+                }
+            } catch (e) {
+                console.error("Errore lettura localStorage:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Errore salvataggio localStorage:", e);
+            }
+        }
+
+        // --- GESTIONE TEMA CHIARO / SCURO ---
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (appState.darkMode) {
+                html.classList.add('dark');
+                icon.className = 'ph-fill ph-sun text-lg text-yellow-400';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'ph-fill ph-moon text-lg text-ios-blue';
+            }
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            appState.darkMode = !appState.darkMode;
+            applyTheme();
+            saveState();
+        });
+
+        // --- RENDERING HOME ---
+        function renderHome() {
+            // Calcola avanzamento totale volo
+            const totalTasks = appState.tasks.length;
+            const completedTasks = appState.tasks.filter(t => t.completed).length;
+            const pct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('total-progress-text').textContent = `${pct}%`;
+            document.getElementById('total-progress-bar').style.width = `${pct}%`;
+            document.getElementById('total-checked-count').textContent = `${completedTasks}/${totalTasks}`;
+
+            // Renderizza Fasi di Volo
+            const container = document.getElementById('custom-lists-container');
+            container.innerHTML = '';
+
+            appState.lists.forEach((list, idx) => {
+                const listTasks = appState.tasks.filter(t => t.listId === list.id);
+                const doneCount = listTasks.filter(t => t.completed).length;
+                const totalCount = listTasks.length;
+                const isAllDone = totalCount > 0 && doneCount === totalCount;
+
+                const colorObj = IOS_COLORS.find(c => c.name === list.color) || IOS_COLORS[0];
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between p-3.5 active:bg-gray-100 dark:active:bg-white/5 cursor-pointer transition-colors';
+                row.onclick = () => openList(list.id);
+                row.innerHTML = `
+                    <div class="flex items-center min-w-0 pr-2">
+                        <div class="w-8 h-8 rounded-full ${isAllDone ? 'bg-ios-green' : colorObj.class} flex items-center justify-center text-white mr-3 shrink-0 shadow-xs transition-colors">
+                            <i class="ph-bold ${isAllDone ? 'ph-check' : list.icon} text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[11px] font-mono font-bold text-ios-gray">${idx + 1}.</span>
+                                <span class="font-bold text-sm truncate ${isAllDone ? 'text-ios-green' : ''}">${escapeHtml(list.name)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center shrink-0">
+                        <span class="mr-2 font-mono text-xs font-bold px-2 py-0.5 rounded-full ${isAllDone ? 'bg-ios-green/15 text-ios-green' : 'bg-gray-100 dark:bg-gray-800 text-ios-gray'}">
+                            ${doneCount}/${totalCount}
+                        </span>
+                        <i class="ph-bold ph-caret-right text-sm text-ios-gray opacity-60"></i>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // --- NAVIGAZIONE E RENDERING CHECKLIST FASE ---
+        function openList(listId) {
+            currentViewListId = listId;
+            const listIndex = appState.lists.findIndex(l => l.id === listId);
+            const listObj = appState.lists[listIndex];
+            if (!listObj) return;
+
+            const listView = document.getElementById('list-view');
+            const titleEl = document.getElementById('list-title');
+            const phaseBadge = document.getElementById('list-phase-badge');
+            const deleteBtn = document.getElementById('delete-list-btn');
+            const footerAddBtn = document.getElementById('footer-add-btn');
+            const prevBtn = document.getElementById('prev-phase-footer-btn');
+            const nextBtn = document.getElementById('next-phase-footer-btn');
+
+            const colorObj = IOS_COLORS.find(c => c.name === listObj.color) || IOS_COLORS[0];
+
+            phaseBadge.textContent = `FASE ${listIndex + 1} DI ${appState.lists.length}`;
+            titleEl.textContent = listObj.name;
+            titleEl.className = `text-xl font-extrabold tracking-tight leading-tight ${colorObj.text}`;
+            footerAddBtn.className = `flex items-center font-semibold active:opacity-70 transition-opacity text-sm ${colorObj.text}`;
+
+            // Mostra cestino solo per sezioni create dall'utente
+            if (listObj.isDefault) {
+                deleteBtn.classList.add('hidden');
+            } else {
+                deleteBtn.classList.remove('hidden');
+            }
+
+            // Abilita/Disabilita bottoni fase precedente/successiva
+            prevBtn.disabled = (listIndex <= 0);
+            nextBtn.disabled = (listIndex >= appState.lists.length - 1);
+
+            renderTasks();
+            document.getElementById('tasks-scroll-area').scrollTop = 0;
+            listView.classList.remove('translate-x-full');
+        }
+
+        function closeList() {
+            const listView = document.getElementById('list-view');
+            listView.classList.add('translate-x-full');
+            currentViewListId = null;
+            renderHome();
+        }
+
+        function goToNextPhase() {
+            const idx = appState.lists.findIndex(l => l.id === currentViewListId);
+            if (idx !== -1 && idx < appState.lists.length - 1) {
+                openList(appState.lists[idx + 1].id);
+            }
+        }
+
+        function goToPrevPhase() {
+            const idx = appState.lists.findIndex(l => l.id === currentViewListId);
+            if (idx > 0) {
+                openList(appState.lists[idx - 1].id);
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            const counterEl = document.getElementById('list-counter');
+            const progressBar = document.getElementById('phase-progress-bar');
+            const completedBanner = document.getElementById('phase-completed-banner');
+            const bannerText = document.getElementById('completed-banner-text');
+            const nextPhaseBtn = document.getElementById('next-phase-btn');
+
+            const listIndex = appState.lists.findIndex(l => l.id === currentViewListId);
+            const listObj = appState.lists[listIndex];
+            const colorObj = listObj ? (IOS_COLORS.find(c => c.name === listObj.color) || IOS_COLORS[0]) : IOS_COLORS[0];
+
+            const tasks = appState.tasks
+                .filter(t => t.listId === currentViewListId)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+            const doneCount = tasks.filter(t => t.completed).length;
+            const totalCount = tasks.length;
+            const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+            counterEl.textContent = `${doneCount}/${totalCount}`;
+            progressBar.style.width = `${pct}%`;
+            progressBar.className = `${pct === 100 ? 'bg-ios-green' : colorObj.class} h-full transition-all duration-300`;
+
+            // Mostra banner verde "[NOME SEZIONE] CHK-LST COMPLETED" quando al 100%
+            if (totalCount > 0 && doneCount === totalCount) {
+                completedBanner.classList.remove('hidden');
+                completedBanner.classList.add('flex');
+                bannerText.textContent = `${listObj.name} CHK-LST COMPLETED`;
+                if (listIndex >= appState.lists.length - 1) {
+                    nextPhaseBtn.classList.add('hidden');
+                } else {
+                    nextPhaseBtn.classList.remove('hidden');
+                }
+            } else {
+                completedBanner.classList.add('hidden');
+                completedBanner.classList.remove('flex');
+            }
+
+            container.innerHTML = '';
+
+            tasks.forEach((task, idx) => {
+                const el = document.createElement('div');
+                el.className = `task-item bg-ios-cardLight dark:bg-ios-cardDark rounded-2xl p-3 shadow-xs flex items-center justify-between transition-all duration-200 border ${task.completed ? 'border-ios-green/30 bg-emerald-50/30 dark:bg-emerald-950/10' : 'border-transparent'}`;
+                el.draggable = true;
+                el.dataset.id = task.id;
+
+                el.addEventListener('dragstart', handleDragStart);
+                el.addEventListener('dragover', handleDragOver);
+                el.addEventListener('drop', handleDrop);
+                el.addEventListener('dragend', handleDragEnd);
+
+                const itemNum = task.num || `${idx + 1}.`;
+                const actionBadgeStyle = task.completed 
+                    ? 'bg-ios-green/15 text-ios-green' 
+                    : (task.critical ? 'bg-ios-red/15 text-ios-red' : 'bg-sky-500/15 text-ios-sky dark:text-ios-teal');
+
+                el.innerHTML = `
+                    <div class="flex items-center flex-1 min-w-0">
+                        <!-- Checkbox Circolare iOS -->
+                        <button onclick="toggleTaskComplete('${task.id}', event)" 
+                                class="ios-checkbox ${task.completed ? 'checked' : ''} w-6 h-6 rounded-full border-2 ${task.completed ? 'border-ios-green' : 'border-gray-300 dark:border-gray-600'} mr-3 flex items-center justify-center shrink-0 focus:outline-none">
+                            <div class="ios-checkbox-inner w-4 h-4 rounded-full bg-ios-green"></div>
+                        </button>
+                        
+                        <!-- Riga Aeronautica: Numero + Controllo ...... Azione -->
+                        <div onclick="toggleTaskComplete('${task.id}', event)" class="flex-1 min-w-0 cursor-pointer">
+                            <div class="flex items-baseline justify-between">
+                                <div class="text-sm font-bold tracking-tight truncate ${task.completed ? 'line-through text-ios-gray' : ''}">
+                                    <span class="font-mono text-xs text-ios-gray mr-1">${escapeHtml(itemNum)}</span>${escapeHtml(task.control)}
+                                </div>
+                                <div class="chk-leader"></div>
+                                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md shrink-0 ${actionBadgeStyle}">
+                                    ${escapeHtml(task.action)}
+                                </span>
+                            </div>
+                            ${task.notes ? `<p class="text-[11px] text-ios-gray mt-1 truncate">${escapeHtml(task.notes)}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Pulsante Info / Modifica -->
+                    <button onclick="openTaskModal('${task.id}')" class="ml-2 p-1.5 text-ios-gray hover:text-ios-blue rounded-full shrink-0" aria-label="Modifica voce">
+                        <i class="ph ph-dots-three-vertical text-lg"></i>
+                    </button>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // --- AZIONI CHECKLIST (Check, Reset, Aggiunta Inline, Drag & Drop) ---
+        function toggleTaskComplete(taskId, event) {
+            if (event) event.stopPropagation();
+            const task = appState.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.completed = !task.completed;
+            saveState();
+
+            if (currentViewListId) {
+                renderTasks();
+            } else {
+                renderHome();
+            }
+        }
+
+        function resetCurrentChecklist() {
+            if (!currentViewListId) return;
+            appState.tasks.forEach(t => {
+                if (t.listId === currentViewListId) t.completed = false;
+            });
+            saveState();
+            renderTasks();
+            showToast('Checklist fase resettata');
+        }
+
+        function promptResetAll() {
+            document.getElementById('confirm-title').textContent = 'Reset Volo Completo?';
+            document.getElementById('confirm-desc').textContent = 'Tutte le spunte di tutte le 15 checklist verranno azzerate per un nuovo volo.';
+            
+            const confirmBtn = document.getElementById('confirm-action-btn');
+            confirmBtn.textContent = 'Reset Tutto';
+            confirmBtn.onclick = () => {
+                appState.tasks.forEach(t => t.completed = false);
+                saveState();
+                closeConfirmModal();
+                renderHome();
+                if (currentViewListId) renderTasks();
+                showToast('Tutte le checklist resettate');
+            };
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function focusInlineInput() {
+            document.getElementById('inline-new-task').focus();
+        }
+
+        // Aggiunta rapida con Invio (supporta sintassi "CONTROLLO - AZIONE")
+        document.getElementById('inline-new-task').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const input = e.target;
+                const raw = input.value.trim();
+                if (!raw || !currentViewListId) return;
+
+                let control = raw;
+                let action = 'CHECK';
+                if (raw.includes('-')) {
+                    const parts = raw.split('-');
+                    control = parts[0].trim().toUpperCase();
+                    action = parts.slice(1).join('-').trim().toUpperCase() || 'CHECK';
+                } else {
+                    control = raw.toUpperCase();
+                }
+
+                const existingCount = appState.tasks.filter(t => t.listId === currentViewListId).length;
+                appState.tasks.push({
+                    id: 'task_' + Date.now(),
+                    listId: currentViewListId,
+                    num: `${existingCount + 1}.`,
+                    control: control,
+                    action: action,
+                    notes: '',
+                    critical: false,
+                    completed: false,
+                    order: existingCount + 1
+                });
+
+                saveState();
+                input.value = '';
+                renderTasks();
+                showToast('Voce aggiunta');
+            }
+        });
+
+        // --- DRAG AND DROP RIORDINAMENTO ---
+        function handleDragStart(e) {
+            draggedTaskId = this.dataset.id;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            const targetTaskId = this.dataset.id;
+            if (draggedTaskId && targetTaskId && draggedTaskId !== targetTaskId) {
+                const fromIndex = appState.tasks.findIndex(t => t.id === draggedTaskId);
+                const toIndex = appState.tasks.findIndex(t => t.id === targetTaskId);
+
+                if (fromIndex !== -1 && toIndex !== -1) {
+                    const [movedItem] = appState.tasks.splice(fromIndex, 1);
+                    appState.tasks.splice(toIndex, 0, movedItem);
+                    
+                    // Aggiorna ordine nella lista corrente
+                    let seq = 1;
+                    appState.tasks.forEach(t => {
+                        if (t.listId === currentViewListId) {
+                            t.order = seq++;
+                        }
+                    });
+                    saveState();
+                    renderTasks();
+                }
+            }
+            return false;
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedTaskId = null;
+        }
+
+        // --- MODALE SPEEDS & STALL SPEEDS ---
+        function openSpeedsModal() {
+            const modal = document.getElementById('speeds-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSpeedsModal() {
+            const modal = document.getElementById('speeds-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- MODALE DETTAGLI / CREAZIONE VOCE ---
+        function openQuickAddModal() {
+            openTaskModal(null);
+        }
+
+        function openTaskModal(taskId = null) {
+            editingTaskId = taskId;
+            const modal = document.getElementById('task-modal');
+            const sheet = document.getElementById('task-modal-sheet');
+            const modalTitle = document.getElementById('task-modal-title');
+            const controlInput = document.getElementById('modal-task-control');
+            const actionInput = document.getElementById('modal-task-action');
+            const notesInput = document.getElementById('modal-task-notes');
+            const criticalCheck = document.getElementById('modal-task-critical');
+            const listSelect = document.getElementById('modal-task-list');
+            const deleteBtn = document.getElementById('modal-delete-task-btn');
+
+            listSelect.innerHTML = '';
+            appState.lists.forEach((l, i) => {
+                const opt = document.createElement('option');
+                opt.value = l.id;
+                opt.textContent = `${i + 1}. ${l.name}`;
+                listSelect.appendChild(opt);
+            });
+
+            if (taskId) {
+                const task = appState.tasks.find(t => t.id === taskId);
+                if (!task) return;
+                modalTitle.textContent = 'Modifica voce';
+                controlInput.value = task.control;
+                actionInput.value = task.action;
+                notesInput.value = task.notes || '';
+                criticalCheck.checked = !!task.critical;
+                listSelect.value = task.listId;
+                deleteBtn.classList.remove('hidden');
+            } else {
+                modalTitle.textContent = 'Nuova voce checklist';
+                controlInput.value = '';
+                actionInput.value = '';
+                notesInput.value = '';
+                criticalCheck.checked = false;
+                if (currentViewListId) {
+                    listSelect.value = currentViewListId;
+                } else if (appState.lists.length > 0) {
+                    listSelect.value = appState.lists[0].id;
+                }
+                deleteBtn.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                sheet.classList.remove('translate-y-full');
+                controlInput.focus();
+            }, 10);
+        }
+
+        function closeTaskModal() {
+            const modal = document.getElementById('task-modal');
+            const sheet = document.getElementById('task-modal-sheet');
+            sheet.classList.add('translate-y-full');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                editingTaskId = null;
+            }, 250);
+        }
+
+        function saveTaskFromModal() {
+            const control = document.getElementById('modal-task-control').value.trim().toUpperCase();
+            const action = document.getElementById('modal-task-action').value.trim().toUpperCase() || 'CHECK';
+            if (!control) {
+                showToast('Inserisci il nome del controllo');
+                return;
+            }
+
+            const notes = document.getElementById('modal-task-notes').value.trim();
+            const critical = document.getElementById('modal-task-critical').checked;
+            const listId = document.getElementById('modal-task-list').value;
+
+            if (editingTaskId) {
+                const task = appState.tasks.find(t => t.id === editingTaskId);
+                if (task) {
+                    task.control = control;
+                    task.action = action;
+                    task.notes = notes;
+                    task.critical = critical;
+                    task.listId = listId;
+                }
+                showToast('Voce aggiornata');
+            } else {
+                const existingCount = appState.tasks.filter(t => t.listId === listId).length;
+                appState.tasks.push({
+                    id: 'task_' + Date.now(),
+                    listId: listId,
+                    num: `${existingCount + 1}.`,
+                    control: control,
+                    action: action,
+                    notes: notes,
+                    critical: critical,
+                    completed: false,
+                    order: existingCount + 1
+                });
+                showToast('Voce aggiunta');
+            }
+
+            saveState();
+            closeTaskModal();
+            if (currentViewListId) renderTasks();
+            renderHome();
+        }
+
+        function deleteTaskFromModal() {
+            if (!editingTaskId) return;
+            appState.tasks = appState.tasks.filter(t => t.id !== editingTaskId);
+            saveState();
+            closeTaskModal();
+            if (currentViewListId) renderTasks();
+            renderHome();
+            showToast('Voce eliminata');
+        }
+
+        // --- MODALE NUOVA SEZIONE ---
+        function initNewListPickers() {
+            const colorPicker = document.getElementById('color-picker');
+            const iconPicker = document.getElementById('icon-picker');
+
+            colorPicker.innerHTML = '';
+            IOS_COLORS.forEach(c => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-10 h-10 rounded-full ${c.class} flex items-center justify-center transition-transform active:scale-90 ring-offset-2 dark:ring-offset-ios-groupedDark ${selectedNewColor === c.name ? 'ring-2 ring-gray-400 scale-110' : ''}`;
+                btn.onclick = () => {
+                    selectedNewColor = c.name;
+                    updateNewListPreview();
+                    initNewListPickers();
+                };
+                colorPicker.appendChild(btn);
+            });
+
+            iconPicker.innerHTML = '';
+            IOS_ICONS.forEach(ic => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-700 dark:text-gray-200 transition-transform active:scale-90 ${selectedNewIcon === ic ? 'ring-2 ring-ios-blue scale-110' : ''}`;
+                btn.innerHTML = `<i class="ph-bold ${ic} text-lg"></i>`;
+                btn.onclick = () => {
+                    selectedNewIcon = ic;
+                    updateNewListPreview();
+                    initNewListPickers();
+                };
+                iconPicker.appendChild(btn);
+            });
+        }
+
+        function updateNewListPreview() {
+            const badge = document.getElementById('new-list-preview-badge');
+            const icon = document.getElementById('new-list-preview-icon');
+            const colorObj = IOS_COLORS.find(c => c.name === selectedNewColor) || IOS_COLORS[0];
+            
+            badge.className = `w-20 h-20 rounded-full ${colorObj.class} flex items-center justify-center text-white shadow-lg mb-4 transition-colors`;
+            icon.className = `ph-bold ${selectedNewIcon} text-4xl`;
+        }
+
+        function openNewListModal() {
+            selectedNewColor = 'sky';
+            selectedNewIcon = 'ph-airplane';
+            document.getElementById('new-list-name').value = '';
+            updateNewListPreview();
+            initNewListPickers();
+            
+            const modal = document.getElementById('new-list-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('new-list-name').focus(), 50);
+        }
+
+        function closeNewListModal() {
+            const modal = document.getElementById('new-list-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function createNewList() {
+            const name = document.getElementById('new-list-name').value.trim().toUpperCase();
+            if (!name) {
+                showToast('Inserisci un nome per la sezione');
+                return;
+            }
+
+            const newList = {
+                id: 'sec_custom_' + Date.now(),
+                name: name,
+                color: selectedNewColor,
+                icon: selectedNewIcon,
+                isDefault: false
+            };
+
+            appState.lists.push(newList);
+            saveState();
+            closeNewListModal();
+            renderHome();
+            showToast('Sezione creata');
+        }
+
+        // --- ELIMINAZIONE SEZIONE CUSTOM ---
+        function promptDeleteCurrentList() {
+            const listObj = appState.lists.find(l => l.id === currentViewListId);
+            if (!listObj || listObj.isDefault) return;
+
+            document.getElementById('confirm-title').textContent = `Eliminare "${listObj.name}"?`;
+            document.getElementById('confirm-desc').textContent = 'Tutte le voci di questa sezione verranno rimosse.';
+            
+            const confirmBtn = document.getElementById('confirm-action-btn');
+            confirmBtn.textContent = 'Elimina';
+            confirmBtn.onclick = () => {
+                appState.lists = appState.lists.filter(l => l.id !== currentViewListId);
+                appState.tasks = appState.tasks.filter(t => t.listId !== currentViewListId);
+                saveState();
+                closeConfirmModal();
+                closeList();
+                showToast('Sezione eliminata');
+            };
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- RICERCA GLOBALE IN TEMPO REALE ---
+        function setupEventListeners() {
+            const searchInput = document.getElementById('global-search');
+            const clearBtn = document.getElementById('clear-search');
+            const resultsContainer = document.getElementById('search-results-container');
+            const homeContent = document.getElementById('home-content');
+            const resultsList = document.getElementById('search-results-list');
+
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.trim().toLowerCase();
+                if (!query) {
+                    resultsContainer.classList.add('hidden');
+                    resultsContainer.classList.remove('flex');
+                    homeContent.classList.remove('hidden');
+                    return;
+                }
+
+                homeContent.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.classList.add('flex');
+
+                const matches = appState.tasks.filter(t => 
+                    t.control.toLowerCase().includes(query) || 
+                    t.action.toLowerCase().includes(query) ||
+                    (t.notes && t.notes.toLowerCase().includes(query))
+                );
+
+                resultsList.innerHTML = '';
+                if (matches.length === 0) {
+                    resultsList.innerHTML = `<div class="p-6 text-center text-ios-gray text-sm">Nessuna voce trovata</div>`;
+                    return;
+                }
+
+                matches.forEach(task => {
+                    const listObj = appState.lists.find(l => l.id === task.listId);
+                    const row = document.createElement('div');
+                    row.className = 'p-3.5 flex items-center justify-between active:bg-gray-100 dark:active:bg-white/5 cursor-pointer';
+                    row.onclick = () => {
+                        if (listObj) openList(listObj.id);
+                    };
+                    row.innerHTML = `
+                        <div class="flex items-center min-w-0 pr-2">
+                            <button onclick="toggleTaskComplete('${task.id}', event); document.getElementById('global-search').dispatchEvent(new Event('input'));" 
+                                    class="ios-checkbox ${task.completed ? 'checked' : ''} w-5 h-5 rounded-full border-2 ${task.completed ? 'border-ios-green' : 'border-gray-400'} mr-3 flex items-center justify-center shrink-0">
+                                <div class="ios-checkbox-inner w-3 h-3 rounded-full bg-ios-green"></div>
+                            </button>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate ${task.completed ? 'line-through text-ios-gray' : ''}">
+                                    ${escapeHtml(task.control)} <span class="font-mono text-ios-sky">→ ${escapeHtml(task.action)}</span>
+                                </div>
+                                <div class="text-[11px] text-ios-gray truncate">${listObj ? escapeHtml(listObj.name) : ''}</div>
+                            </div>
+                        </div>
+                        <i class="ph-bold ph-caret-right text-ios-gray text-xs shrink-0"></i>
+                    `;
+                    resultsList.appendChild(row);
+                });
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                resultsContainer.classList.add('hidden');
+                resultsContainer.classList.remove('flex');
+                homeContent.classList.remove('hidden');
+            });
+        }
+
+        // --- UTILITY ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 1800);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
